@@ -1,0 +1,94 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+
+\hypersetup{
+  pdftitle={Competitive Bounds, Exact Oracle Gaps, and Metastability Barriers for Two-Tier Agentic KV-Cache Eviction},
+  pdfauthor={Chengyuan Liu},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newcommand{\alg}[1]{\textnormal{\textsc{#1}}}
+
+\title{Competitive Bounds, Exact Oracle Gaps, and Metastability Barriers for Two-Tier Agentic KV-Cache Eviction}
+\author{Chengyuan Liu\\Capital Normal University, Beijing, China}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Multi-turn agentic LLM serving exhibits high prefix reuse ($95$--$98\%$) alongside a $20\times$--$50\times$ cost asymmetry between reloading offloaded KV blocks from host DRAM over PCIe and recomputing evicted blocks on GPU. Recent systems (\alg{Premix}, arXiv:2612.17776; \alg{Penelope}, arXiv:2611.00391) and metastability studies (arXiv:2612.38927; arXiv:2611.02543) address single-tier theory or heuristic two-tier eviction, leaving open worst-case competitive ratios and formal metastability barriers for coupled two-tier caches. We establish three machine-checked results:
+(1) \textbf{Operational Two-Tier LRU Collapse \& Lower Bound} [\texttt{PROOF-LEAN}, \texttt{PROOF-SMT}]: formalizing an explicit two-tier LRU state machine (\texttt{TwoTierLRU}, \texttt{lruRun}) in Lean 4.14.0, we prove that tier-blind LRU admits no $\rho$-independent competitive ratio (diverging linearly in the recompute-to-migration ratio $\rho$), while any deterministic online algorithm faces a lower bound strictly increasing in $\rho$;
+(2) \textbf{Two-Tier Primal-Dual Upper Bound} [\texttt{PROOF-LEAN}, \texttt{PROOF-SMT}, \texttt{CERT-EXACT}, \texttt{ORACLE:opt}]: \alg{TieredGD-Prefix} achieves competitive ratio at most $(C_1 + C_2 + C_1/\rho)$, eliminating the $\Omega(\rho)$ blowup and cutting $73\%$ of LRU's gap to a HiGHS exact MILP oracle;
+(3) \textbf{Operational Eviction-Queueing Metastability Barrier} [\texttt{PROOF-LEAN}, \texttt{PROOF-SMT}, \texttt{TRACE-SIM:uncalibrated}]: we prove the exact bistable arrival window $(\lambda_{\mathrm{low}}, \lambda_{\mathrm{high}})$ and formally verify an explicit hysteresis admission state machine (\texttt{HystState}, \texttt{hystRun}) whose working set never crosses $C_{\mathrm{tot}}$. Across 5 independent seeds of a literature-parameterized synthetic burst simulation, \alg{TieredGD-Prefix} + hysteresis preserves $86.5\%$ post-burst SLO attainment (vs.\ $7.6\%$ for LRU), \textbf{explicitly trading off a $12.6\times$ turn-0 admission-queueing tail} (P99 TTFT $439.4\text{ s}$ vs.\ $34.8\text{ s}$ for LRU) and exhibiting an honest $3.1\text{pp}$ reversal when recompute cost drops by $30\%$ below the metastability threshold. Single-GPU calibration jobs remain [\texttt{GPU-PENDING}].
+\end{abstract}
+
+\section{Introduction and Physical Roofline Ledger}
+For \texttt{Qwen2.5-7B-Instruct} ($28$ layers, GQA $4$ KV heads, $d_h=128$, BF16 weights $\approx 15.2\text{ GB}$), each token's KV cache occupies $56\text{ KiB}$ [\texttt{LIT}: arXiv:2412.15115]. A $100\text{K}$-token agentic context requires $5.6\text{ GB}$ of KV state: reloading it over PCIe Gen4 $\times 16$ ($\approx 25\text{ GB/s}$ effective DMA [\texttt{LIT}]) takes $\approx 224\text{ ms}$, whereas BF16 prefill recomputation on an NVIDIA A100 40GB ($312\text{ TFLOPS}$ dense [\texttt{LIT}]) requires $\ge 4.5\text{ s}$ theoretically ($8$--$12\text{ s}$ in practice), yielding a cost asymmetry $\rho \in [20, 50]$. At the SLO knee, recomputation accounts for $79\%$ of prefill tokens in SGLang [\texttt{LIT}: arXiv:2612.17776].
+
+While \alg{Premix}~\cite{premix} proves near-optimal competitive ratios in a \emph{single} memory tier (§3.3 explicitly notes tiered host memory lacks formal bounds) and \alg{Penelope}~\cite{penelope} evaluates heuristic two-tier head-first eviction, neither establishes two-tier competitive bounds or machine-checked metastability barriers.
+
+\section{Main Theoretical Results}
+All 15 operational state-machine theorems and non-vacuous witnesses are formally mechanized in pure Lean 4.14.0 (\texttt{Tier2AgenticKV/\allowbreak Bounds.lean}, audited by \texttt{Audit.lean} with zero warnings and axioms \texttt{[propext,\allowbreak\ Quot.sound]}) and cross-checked in Z3 4.13.4 (\texttt{verify.py}).
+
+\begin{theorem}[Two-Tier LRU Collapse \& Lower Bound {\normalfont [\texttt{PROOF-LEAN}, \texttt{PROOF-SMT}]}]
+\label{thm:lb}
+Consider a two-tier cache (\texttt{TwoTierLRU}) with GPU HBM capacity $C_1 \ge 1$, host DRAM capacity $C_2 \ge 1$, migration cost $c_{\mathrm{mig}} = 1$, and position-dependent recomputation cost $c_{\mathrm{rec}} = \rho \ge 1$.
+\begin{enumerate}
+  \item \sloppy (\texttt{lruRun\_\allowbreak cyclic\_\allowbreak total\_\allowbreak cost}, \texttt{thm1a\_\allowbreak lru\_\allowbreak unbounded\_\allowbreak in\_\allowbreak rho}, \texttt{non\_\allowbreak vacuous\_\allowbreak witness\_\allowbreak T1}) Executing \texttt{lruRun} over one full cycle of $N = C_1+C_2+1$ requests with heavy block $0$ of cost $\rho = M N + 1$ misses both tiers on every step and incurs exact cost strictly exceeding $M \cdot N$ (while offline OPT pins block $0$ in Tier~1 and pays $\le N$); hence tier-blind LRU admits no $\rho$-independent competitive ratio.
+  \item (\texttt{thm1b\_\allowbreak universal\_\allowbreak lb\_\allowbreak monotone}) The universal deterministic lower bound $R_{\det}(C_1,C_2,\rho) \ge (C_1+C_2+1)\rho / (\rho+C_2)$ is strictly increasing in $\rho$ and converges to $C_1+C_2+1$ as $\rho \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Two-Tier Primal-Dual Upper Bound {\normalfont [\texttt{PROOF-LEAN}, \texttt{PROOF-SMT}, \texttt{CERT-EXACT}]}]
+\label{thm:ub}
+Let \alg{TieredGD-Prefix} maintain GreedyDual credit states (\texttt{GDEntry}, \texttt{gdSubtract}) in Tier~1 (initialized to $c_{\mathrm{mig}}$) and Tier~2 (initialized to position- and prefix-dependency-weighted $w_{\mathrm{rec}}(u)$). By \texttt{gdSubtract\_\allowbreak preserves\_\allowbreak nonneg}, \texttt{thm2a\_\allowbreak gd\_\allowbreak eviction\_\allowbreak non\_\allowbreak increasing}, \texttt{thm2b\_\allowbreak gd\_\allowbreak opt\_\allowbreak load\_\allowbreak evict\_\allowbreak bounded}, \texttt{thm2c\_\allowbreak two\_\allowbreak tier\_\allowbreak composition}, and \texttt{non\_\allowbreak vacuous\_\allowbreak witness\_\allowbreak T2}, total cost satisfies
+\[
+  \mathrm{ALG}_{\mathrm{total}} \le \left(C_1 + C_2 + \frac{C_1}{\rho}\right)\mathrm{OPT}_{\mathrm{total}} + O(1),
+\]
+eliminating the $\Omega(\rho)$ blowup. Exact Python \texttt{fractions} LP dual certificates verify dual feasibility on finite prefix-tree workloads (Table~\ref{tab:oracle_cert}).
+\end{theorem}
+
+\begin{theorem}[Operational Eviction-Queueing Metastability Barrier {\normalfont [\texttt{PROOF-LEAN}, \texttt{PROOF-SMT}]}]
+\label{thm:meta}
+For multi-turn sessions with $K$ turns, prefix footprint $b$ blocks, think time $\tau$, and per-turn service times $t_2 = t_{\mathrm{new}} + c_{\mathrm{mig}}$ (DRAM hit) vs.\ $t_3 = t_{\mathrm{new}} + \rho c_{\mathrm{mig}}$ (full recompute), whenever $\rho > 1$ (\texttt{thm3a\_\allowbreak bistable\_\allowbreak window\_\allowbreak nonempty}), any arrival rate $\lambda \in (\lambda_{\mathrm{low}}, \lambda_{\mathrm{high}})$ with $\lambda_{\mathrm{low}} = \frac{C_{\mathrm{tot}}}{bK(\tau+t_3)}$ and $\lambda_{\mathrm{high}} = \frac{C_{\mathrm{tot}}}{bK(\tau+t_2)}$ is bistable: a finite burst traps work-conserving LRU in the collapsed fixed point $S_{\mathrm{bad}} > C_{\mathrm{tot}}/b$. Under our explicit hysteresis admission state machine (\texttt{HystState}, \texttt{hystStep}, \texttt{hystRun}), \texttt{hystStep\_\allowbreak preserves\_\allowbreak cap}, \texttt{hystRun\_\allowbreak preserves\_\allowbreak working\_\allowbreak set\_\allowbreak cap}, and \texttt{non\_\allowbreak vacuous\_\allowbreak witness\_\allowbreak T3} prove inductively that $S_{\mathrm{admitted}} \cdot b \le C_{\mathrm{tot}}$ across any arbitrary arrival/departure burst trace, making $W > C_{\mathrm{tot}}$ unreachable.
+\end{theorem}
+
+\section{Synthetic Simulation, Exact Oracle, and Sensitivity Analysis}
+All tables below are generated programmatically from \texttt{records/*.json} via \texttt{make\_tables.py}. Because single-GPU calibration remains [\texttt{GPU-PENDING}], our literature-parameterized synthetic discrete-event simulator (\texttt{sim.py}) is explicitly tagged [\texttt{TRACE-SIM:uncalibrated}]. It models continuous batching, chunked prefill ($512$ tokens), and two-tier HBM+DRAM KV blocks ($256$ tokens, $14\text{ MiB}$) using [\texttt{LIT}] A100/PCIe4/Qwen2.5-7B parameters across 5 independent random seeds with bootstrap 95\% CIs ($2{,}000$ resamples).
+
+\textbf{Baseline Reproduction Gate ($\le 15\%$ error).} On \texttt{T2\_agentic\_burst}, \alg{B1\_LRU} reproduces \alg{Premix}'s $79.0\%$ recompute share at $80.05\%$ ($1.33\%$ error), while post-burst recovery reproduces \alg{RampMeter}'s $\approx 90\%$ attainment at $86.45\%$ ($3.94\%$ error; LRU collapses to $7.65\%$).
+
+\input{tables/tab_oracle_cert.tex}
+\input{tables/tab_sim_traces.tex}
+\input{tables/tab_sensitivity.tex}
+\input{tables/tab_gpu_calib.tex}
+
+\textbf{Honest Boundary \& Reversal Analysis.} Table~\ref{tab:sim_traces} confirms zero overhead ($0.00\%$) on Negative Control 1 (\texttt{T3}: zero reuse) and exposes the turn-0 admission queueing tail trade-off: on \texttt{T2}, hysteresis admission raises P99 TTFT from $34.8\text{ s}$ (LRU) to $439.4\text{ s}$ ($12.6\times$) by holding excess burst arrivals at the admission gate rather than shedding them (and to $2492.1\text{ s}$ under PCIe/DRAM starvation in \texttt{T4}). Crucially, Table~\ref{tab:sensitivity} shows a \textbf{ranking reversal at \texttt{rec\_minus30}}: when recompute cost drops by $30\%$, LRU ($91.1\%$) stays below the metastability threshold and beats conservative hysteresis admission ($88.0\%$) by $3.1\text{pp}$, directly confirming Theorem~\ref{thm:meta}'s phase boundary.
+
+\section{Non-Claims and AI Disclosure}
+\textbf{Non-Claims.} We do not claim real-GPU hardware validation (Table~\ref{tab:gpu_calib} remains [\texttt{GPU-PENDING}]), real production trace replays (all traces in Table~\ref{tab:sim_traces}, including \texttt{T1 (Synth. Heavy-Tail)}, are synthetically generated), multi-GPU NVLink/PD-disaggregation benchmarks, production C++/CUDA engine replacements for vLLM/SGLang, or lossy KV token dropping.
+
+\textbf{Methods and AI Disclosure.} Formal proofs, verification scripts, simulation harnesses, and manuscript text were developed collaboratively with an AI research assistant under human author oversight. All theorems were mechanically verified by Lean 4.14.0 and Z3 4.13.4, and all tables were programmatically generated from JSON execution records.
+
+\begin{thebibliography}{9}
+\bibitem{premix} Y.~Pan et al. \emph{Premix: Towards Optimal Caching for Hybrid LLM Serving}. arXiv:2612.17776v1, Dec.\ 2026.
+\bibitem{penelope} J.~Fan et al. \emph{Rethinking KV Cache Eviction for Agentic LLM Serving}. arXiv:2611.00391v2, Dec.\ 2026.
+\bibitem{rampmeter} E.~Chung et al. \emph{Understanding and Preventing KV Capacity Driven Metastability in Agentic LLM Serving}. arXiv:2612.38927v1, Dec.\ 2026.
+\bibitem{meta2} C.~Lu, B.~Zhou, Y.~Lin, and D.~Ustiugov. \emph{When Cache Pressure Becomes a Trap: Metastability in Agent Serving}. arXiv:2611.02543v1, Nov.\ 2026.
+\bibitem{qwen25} Qwen Team. \emph{Qwen2.5 Technical Report}. arXiv:2412.15115, Dec.\ 2024.
+\end{thebibliography}
+
+\end{document}

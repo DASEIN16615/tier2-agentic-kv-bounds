@@ -1,0 +1,15 @@
+'Tier2AgenticKV.lruStep_full_miss' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.lruRun_cyclic_step_miss' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.lruRun_cyclic_total_cost' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.thm1a_lru_unbounded_in_rho' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.thm1b_universal_lb_monotone' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.gdSubtract_preserves_nonneg' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.thm2a_gd_eviction_non_increasing' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.thm2b_gd_opt_load_evict_bounded' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.thm2c_two_tier_composition' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.thm3a_bistable_window_nonempty' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.hystStep_preserves_cap' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.hystRun_preserves_working_set_cap' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.non_vacuous_witness_T1' depends on axioms: [propext, Quot.sound]
+'Tier2AgenticKV.non_vacuous_witness_T2' does not depend on any axioms
+'Tier2AgenticKV.non_vacuous_witness_T3' does not depend on any axioms

@@ -1,0 +1,48 @@
+name: CPU Verification & Formal Audit
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify shipped artifact checksums before execution
+        run: sha256sum -c SHA256SUMS
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned Python dependencies
+        run: |
+          pip install --no-cache-dir numpy==2.1.3 scipy==1.15.2 z3-solver==4.13.4.0
+
+      - name: Run Z3 SMT & Exact Rational LP verification
+        run: python3 verify.py
+
+      - name: Run literature-parameterized synthetic simulation & MILP Oracle (isolated)
+        run: python3 sim.py
+
+      - name: Run GPU calibration harness CPU dry-run
+        run: |
+          python3 bench_gpu.py --smoke --dry-run
+          python3 bench_gpu.py --job calib_cost_curve --dry-run
+
+      - name: Generate LaTeX tables from records/*.json
+        run: python3 make_tables.py
+
+      - name: Install Lean 4.14.0 (elan)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.14.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Build and audit Lean 4 operational proofs (zero warnings, standard axioms only)
+        run: |
+          lake build -- -DwarningAsError=true
+          lake env lean -DwarningAsError=true Audit.lean

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software or formalization, please cite it as below."
+title: "Competitive Bounds, Exact Oracle Gaps, and Metastability Barriers for Two-Tier Agentic KV-Cache Eviction"
+version: 1.0.1
+date-released: 2026-12-27
+license: MIT
+authors:
+  - family-names: Liu
+    given-names: Chengyuan
+    affiliation: "Capital Normal University, Beijing, China"
+repository-code: "https://github.com/DASEIN16615/tier2-agentic-kv-bounds"

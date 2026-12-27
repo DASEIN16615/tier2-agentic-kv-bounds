@@ -1,0 +1,34 @@
+{
+  "project": "tier2_agentic_kv_bounds",
+  "total_estimated_gpu_minutes": 12,
+  "total_timeout_minutes": 25,
+  "model_open_weights": "Qwen/Qwen2.5-7B-Instruct",
+  "jobs": [
+    {
+      "job_id": "calib_smoke",
+      "min_gpu": "L4 (24GB, sm89)",
+      "required_features": ["BF16_or_FP16", "PCIe_pinned_DMA"],
+      "estimated_minutes": 2,
+      "timeout_minutes": 5,
+      "command": "python3 bench_gpu.py --smoke",
+      "seed": 20261226,
+      "runs": 1,
+      "context_lengths": [1024, 4096],
+      "preregistered_criterion": "Verify CUDA env, pinned H2D DMA, peak VRAM <= 60% of GPU memory, non-zero positive asymmetry ratio rho > 1.",
+      "output_path": "records/gpu/calib_smoke.json"
+    },
+    {
+      "job_id": "calib_cost_curve",
+      "min_gpu": "A100 (40GB, sm80) or L4 (24GB, sm89)",
+      "required_features": ["BF16", "PCIe_pinned_DMA"],
+      "estimated_minutes": 10,
+      "timeout_minutes": 20,
+      "command": "python3 bench_gpu.py --job calib_cost_curve",
+      "seed": 20261226,
+      "runs": 3,
+      "context_lengths": [1024, 4096, 8192, 16384, 32768],
+      "preregistered_criterion": "Measured recompute/migration ratio rho(L) within +/-30% sensitivity envelope of [LIT] cost model; peak VRAM <= 60%.",
+      "output_path": "records/gpu/calib_cost_curve.json"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "python": "3.11.2",
+  "platform": "Linux-6.12.105+-x86_64-with-glibc2.36",
+  "theorem1": {
+    "z3_version": "4.13.4",
+    "checks": [
+      {
+        "name": "thm1a_lru_unbounded_in_rho",
+        "status": "unsat",
+        "evidence_tag": "[PROOF-SMT]",
+        "statement": "For all C1>=1, C2>=1, M>=1, setting rho = M*(C1+C2+1)+1 forces LRU_cost > M * OPT_cost."
+      },
+      {
+        "name": "thm1b_universal_lb_monotonicity",
+        "status": "unsat",
+        "evidence_tag": "[PROOF-SMT]",
+        "formula": "R_det(C1, C2, rho) >= ((C1 + C2 + 1) * rho) / (rho + C2)"
+      }
+    ]
+  },
+  "theorem2": {
+    "checks": [
+      {
+        "name": "thm2_tiered_gd_potential_and_composition",
+        "status": "unsat",
+        "evidence_tag": "[PROOF-SMT]",
+        "upper_bound": "ALG_total <= (C1 + C2 + C1/rho) * OPT_total (independent of rho blowup)",
+        "subchecks": {
+          "eviction_non_increasing": "unsat",
+          "alg_fetch_zero_amortized": "unsat",
+          "opt_load_evict_k_bounded": "unsat",
+          "two_tier_composition": "unsat"
+        }
+      }
+    ],
+    "lp_certificates": [
+      {
+        "instance_id": "finite_prefix_0",
+        "C1": 2,
+        "C2": 4,
+        "rho": 20,
+        "T_steps": 40,
+        "lru_cost": 83.0,
+        "tiered_gd_cost": 82.0,
+        "opt_lp_exact_dual_lb": "69",
+        "opt_lp_dual_lb_float": 69.0,
+        "dual_feasible_exact_rational": true,
+        "tiered_gd_vs_lp_ratio": 1.1884,
+        "lru_vs_lp_ratio": 1.2029,
+        "evidence_tag": "[CERT-EXACT]"
+      },
+      {
+        "instance_id": "finite_prefix_1",
+        "C1": 3,
+        "C2": 6,
+        "rho": 30,
+        "T_steps": 60,
+        "lru_cost": 191.0,
+        "tiered_gd_cost": 129.0,
+        "opt_lp_exact_dual_lb": "104",
+        "opt_lp_dual_lb_float": 104.0,
+        "dual_feasible_exact_rational": true,
+        "tiered_gd_vs_lp_ratio": 1.2404,
+        "lru_vs_lp_ratio": 1.8365,
+        "evidence_tag": "[CERT-EXACT]"
+      }
+    ]
+  },
+  "theorem3": {
+    "checks": [
+      {
+        "name": "thm3a_bistable_metastability_window",
+        "status": "unsat",
+        "evidence_tag": "[PROOF-SMT]",
+        "window": "lambda_low = C_tot / (b*K*(tau + t_new + rho*c_mig)) < lambda < C_tot / (b*K*(tau + t_new + c_mig)) = lambda_high"
+      },
+      {
+        "name": "thm3b_hysteresis_admission_barrier",
+        "status": "unsat",
+        "evidence_tag": "[PROOF-SMT]",
+        "statement": "Capping admitted active sessions at S_cap <= C_tot / b makes W > C_tot unreachable (eliminates collapsed fixed point)."
+      }
+    ],
+    "concrete_qwen25_7b_witness": {
+      "S_cap_sessions": 20,
+      "K_turns": 8,
+      "tau_think_s": 14.0,
+      "t_new_s": 0.2,
+      "c_mig_s": 0.15,
+      "rho": 30.0,
+      "lambda_low_sps": 0.1337,
+      "lambda_high_sps": 0.1742
+    }
+  }
+}

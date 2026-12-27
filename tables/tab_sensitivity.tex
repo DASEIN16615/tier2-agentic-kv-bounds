@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{$\pm 30\%$ cost-model sensitivity sweep on T2 (Agentic Burst; \texttt{[TRACE-SIM:uncalibrated]}). Note the honest reversal at \texttt{rec\_minus30} below the metastability threshold.}
+\label{tab:sensitivity}
+\footnotesize
+\begin{tabular}{lrrrc}
+\toprule
+Perturbation & LRU SLO & Premix SLO & TieredGD+Hyst. SLO & Ours $>$ LRU \\
+\midrule
+baseline & 35.1\% & 34.7\% & 86.9\% & Yes \\
+mig\_minus30 & 34.5\% & 34.7\% & 87.7\% & Yes \\
+mig\_plus30 & 35.0\% & 34.9\% & 87.2\% & Yes \\
+rec\_minus30 & 91.0\% & 91.3\% & 87.9\% & \textbf{No (Reversal)} \\
+rec\_plus30 & 28.5\% & 28.3\% & 87.6\% & Yes \\
+pcie\_minus30 & 34.6\% & 34.9\% & 87.7\% & Yes \\
+pcie\_plus30 & 34.8\% & 34.7\% & 87.5\% & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\caption{Literature-parameterized synthetic discrete-event simulation across four pre-registered traces (5 independent seeds, bootstrap 95\% CIs; \texttt{[TRACE-SIM:uncalibrated]}).}
+\label{tab:sim_traces}
+\scriptsize
+\setlength{\tabcolsep}{3pt}\begin{tabular}{llrrrr}
+\toprule
+Trace & Policy & SLO [95\% CI] & Post-Burst & P99 TTFT (s) [95\% CI] & Recomp. \\
+\midrule
+T1 (Synth. Heavy-Tail) & Two-Tier LRU & 100.0\% [100.0, 100.0] & 100.0\% & 0.5 [0.5, 0.6] & 4.1\% \\
+ & Penelope Head-First & 100.0\% [100.0, 100.0] & 100.0\% & 0.5 [0.5, 0.5] & 3.8\% \\
+ & Premix Heuristic & 100.0\% [100.0, 100.0] & 100.0\% & 0.5 [0.5, 0.5] & 3.8\% \\
+ & \textbf{TieredGD + Hyst.} & 99.4\% [99.0, 99.8] & 99.7\% & 1.3 [0.6, 2.3] & 5.2\% \\
+\midrule
+T2 (Agentic Burst) & Two-Tier LRU & 28.3\% [24.7, 32.1] & 7.6\% & 34.8 [26.2, 43.0] & 80.0\% \\
+ & Penelope Head-First & 28.3\% [24.8, 31.9] & 7.8\% & 34.6 [26.1, 42.9] & 80.0\% \\
+ & Premix Heuristic & 28.2\% [24.7, 31.9] & 7.7\% & 35.0 [26.7, 43.2] & 80.1\% \\
+ & \textbf{TieredGD + Hyst.} & 87.6\% [87.2, 88.0] & 86.5\% & 439.4 [385.6, 491.4] & 25.9\% \\
+\midrule
+T3 (Neg: Zero Reuse) & Two-Tier LRU & 82.7\% [80.4, 85.6] & 82.2\% & 4.0 [3.6, 4.2] & 0.0\% \\
+ & Penelope Head-First & 82.7\% [80.4, 85.6] & 82.2\% & 4.0 [3.6, 4.2] & 0.0\% \\
+ & Premix Heuristic & 82.7\% [80.4, 85.6] & 82.2\% & 4.0 [3.6, 4.2] & 0.0\% \\
+ & \textbf{TieredGD + Hyst.} & 82.7\% [80.4, 85.6] & 82.2\% & 4.0 [3.6, 4.2] & 0.0\% \\
+\midrule
+T4 (Neg: PCIe Sat.) & Two-Tier LRU & 19.1\% [15.6, 22.3] & 7.1\% & 38.6 [31.2, 44.2] & 80.5\% \\
+ & Penelope Head-First & 20.1\% [15.8, 24.7] & 8.9\% & 38.3 [30.8, 44.0] & 80.4\% \\
+ & Premix Heuristic & 20.1\% [15.9, 24.7] & 9.0\% & 38.3 [30.8, 43.9] & 80.4\% \\
+ & \textbf{TieredGD + Hyst.} & 82.4\% [82.3, 82.6] & 82.1\% & 2492.1 [2449.8, 2534.4] & 41.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}

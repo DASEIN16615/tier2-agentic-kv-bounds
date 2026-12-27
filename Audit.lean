@@ -1,0 +1,17 @@
+import Tier2AgenticKV.Bounds
+
+#print axioms Tier2AgenticKV.lruStep_full_miss
+#print axioms Tier2AgenticKV.lruRun_cyclic_step_miss
+#print axioms Tier2AgenticKV.lruRun_cyclic_total_cost
+#print axioms Tier2AgenticKV.thm1a_lru_unbounded_in_rho
+#print axioms Tier2AgenticKV.thm1b_universal_lb_monotone
+#print axioms Tier2AgenticKV.gdSubtract_preserves_nonneg
+#print axioms Tier2AgenticKV.thm2a_gd_eviction_non_increasing
+#print axioms Tier2AgenticKV.thm2b_gd_opt_load_evict_bounded
+#print axioms Tier2AgenticKV.thm2c_two_tier_composition
+#print axioms Tier2AgenticKV.thm3a_bistable_window_nonempty
+#print axioms Tier2AgenticKV.hystStep_preserves_cap
+#print axioms Tier2AgenticKV.hystRun_preserves_working_set_cap
+#print axioms Tier2AgenticKV.non_vacuous_witness_T1
+#print axioms Tier2AgenticKV.non_vacuous_witness_T2
+#print axioms Tier2AgenticKV.non_vacuous_witness_T3

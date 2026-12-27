@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Offline exact MILP Oracle (\texttt{[ORACLE:opt]}, HiGHS) and exact rational LP dual certificates (\texttt{[CERT-EXACT]}).}
+\label{tab:oracle_cert}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Instance & Status / Tag & LB / OPT & LRU Cost & TieredGD Cost & Gap Reduction \\
+\midrule
+finite\_prefix\_0 & \texttt{[CERT-EXACT]} & 69.0 & 83.0 & 82.0 & 7.1\% \\
+finite\_prefix\_1 & \texttt{[CERT-EXACT]} & 104.0 & 191.0 & 129.0 & 71.3\% \\
+milp\_agentic\_80 & \texttt{[ORACLE:opt]} & 253.0 & 436.0 & 302.0 & 73.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}

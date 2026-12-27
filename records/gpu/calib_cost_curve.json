@@ -1,0 +1,77 @@
+{
+  "job_id": "calib_cost_curve",
+  "evidence_tag": "[GPU-PENDING]",
+  "dry_run": true,
+  "env_manifest": {
+    "python": "3.11.2",
+    "platform": "Linux-6.12.105+-x86_64-with-glibc2.36",
+    "timestamp_utc": "2026-12-26T08:49:24Z",
+    "gpu_name": "CPU_DRY_RUN",
+    "cuda_version": null,
+    "driver_version": null,
+    "torch_version": null,
+    "script_sha256": "db5f10d6d5f5722381e9b49f8b7533c6e15ba055047d82033e3a52d61ef18820"
+  },
+  "measurements": [
+    {
+      "context_tokens": 1024,
+      "kv_bytes": 58720256,
+      "pcie_h2d_ms_median": null,
+      "pcie_h2d_ms_iqr": null,
+      "prefill_recompute_ms_median": null,
+      "prefill_recompute_ms_iqr": null,
+      "peak_vram_gb": null,
+      "raw_runs_pcie_ms": [],
+      "raw_runs_prefill_ms": [],
+      "status": "GPU-PENDING"
+    },
+    {
+      "context_tokens": 4096,
+      "kv_bytes": 234881024,
+      "pcie_h2d_ms_median": null,
+      "pcie_h2d_ms_iqr": null,
+      "prefill_recompute_ms_median": null,
+      "prefill_recompute_ms_iqr": null,
+      "peak_vram_gb": null,
+      "raw_runs_pcie_ms": [],
+      "raw_runs_prefill_ms": [],
+      "status": "GPU-PENDING"
+    },
+    {
+      "context_tokens": 8192,
+      "kv_bytes": 469762048,
+      "pcie_h2d_ms_median": null,
+      "pcie_h2d_ms_iqr": null,
+      "prefill_recompute_ms_median": null,
+      "prefill_recompute_ms_iqr": null,
+      "peak_vram_gb": null,
+      "raw_runs_pcie_ms": [],
+      "raw_runs_prefill_ms": [],
+      "status": "GPU-PENDING"
+    },
+    {
+      "context_tokens": 16384,
+      "kv_bytes": 939524096,
+      "pcie_h2d_ms_median": null,
+      "pcie_h2d_ms_iqr": null,
+      "prefill_recompute_ms_median": null,
+      "prefill_recompute_ms_iqr": null,
+      "peak_vram_gb": null,
+      "raw_runs_pcie_ms": [],
+      "raw_runs_prefill_ms": [],
+      "status": "GPU-PENDING"
+    },
+    {
+      "context_tokens": 32768,
+      "kv_bytes": 1879048192,
+      "pcie_h2d_ms_median": null,
+      "pcie_h2d_ms_iqr": null,
+      "prefill_recompute_ms_median": null,
+      "prefill_recompute_ms_iqr": null,
+      "peak_vram_gb": null,
+      "raw_runs_pcie_ms": [],
+      "raw_runs_prefill_ms": [],
+      "status": "GPU-PENDING"
+    }
+  ]
+}
